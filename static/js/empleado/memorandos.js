@@ -88,7 +88,7 @@
                     ? `<span class="badge bg-info-subtle text-info-emphasis">
                            <i class="bi bi-robot me-1"></i>Sistema
                        </span>`
-                    : `<span class="badge bg-secondary-subtle text-secondary-emphasis">
+                        : `<span class="badge bg-secondary-subtle text-secondary-emphasis">
                            <i class="bi bi-person me-1"></i>Manual
                        </span>`;
 

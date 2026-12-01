@@ -4,58 +4,16 @@ document.addEventListener('DOMContentLoaded', function () {
     // 1. TOAST - Sistema de notificaciones
     // ==========================================
     function mostrarToast(mensaje, tipo = 'warning') {
-        const container = document.getElementById('toastContainer');
-        if (!container) return;
-
-        const existing = container.querySelectorAll('.app-toast');
-        existing.forEach(el => el.remove());
-
-        const toast = document.createElement('div');
-        toast.className = `app-toast app-toast-${tipo}`;
-        toast.setAttribute('role', 'alert');
-
-        let icono = 'bi-exclamation-triangle-fill';
-        if (tipo === 'success') icono = 'bi-check-circle-fill';
-        else if (tipo === 'danger') icono = 'bi-x-circle-fill';
-        else if (tipo === 'info') icono = 'bi-info-circle-fill';
-
-        toast.innerHTML = `
-            <div class="app-toast-icon">
-                <i class="bi ${icono}"></i>
-            </div>
-            <div class="app-toast-msg">${mensaje}</div>
-            <button type="button" class="app-toast-close" aria-label="Cerrar">
-                <i class="bi bi-x-lg"></i>
-            </button>
-        `;
-
-        container.appendChild(toast);
-
-        requestAnimationFrame(() => {
-            toast.classList.add('show');
-        });
-
-        const timeout = setTimeout(() => {
-            toast.classList.add('hide');
-            setTimeout(() => toast.remove(), 300);
-        }, 4000);
-
-        const closeBtn = toast.querySelector('.app-toast-close');
-        if (closeBtn) {
-            closeBtn.addEventListener('click', function () {
-                clearTimeout(timeout);
-                toast.classList.add('hide');
-                setTimeout(() => toast.remove(), 300);
-            });
+        if (typeof window.mostrarNotificacion === 'function') {
+            window.mostrarNotificacion(mensaje, tipo);
         }
     }
 
     // ==========================================
     // 2. GRÁFICOS DE BARRAS HORIZONTALES (empleados)
     // ==========================================
-    // Se muestran 7 categorías: Presente, Tarde, Ausente, Descanso,
-    // Permiso, Incapacidad y Cambio turno. Las categorías con valor 0
-    // no pintan barra (gracias al datalabels formatter).
+    // Se muestran 6 categorías: Presente, Tarde, Ausente, Descanso,
+    // Solicitud e Incapacidad.
     function inicializarGraficos() {
         document.querySelectorAll('.empleado-grafico canvas').forEach(function (canvas) {
             const parent = canvas.closest('.asistencia-card-empleado');
@@ -66,9 +24,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 tarde: 0,
                 ausente: 0,
                 descanso: 0,
-                permiso: 0,
+                solicitud: 0,
                 incapacidad: 0,
-                cambio_turno: 0,
             };
             if (parent.dataset.resumen) {
                 try {
@@ -85,31 +42,27 @@ document.addEventListener('DOMContentLoaded', function () {
                 'Tarde',
                 'Ausente',
                 'Descanso',
-                'Permiso',
+                'Solicitud',
                 'Incapacidad',
-                'Cambio turno',
             ];
             const values = [
                 data.presente || 0,
                 data.tarde || 0,
                 data.ausente || 0,
                 data.descanso || 0,
-                data.permiso || 0,
+                data.solicitud || 0,
                 data.incapacidad || 0,
-                data.cambio_turno || 0,
             ];
             const colors = [
                 '#28A745',   // presente     verde
                 '#FFC107',   // tarde        ámbar
                 '#DC3545',   // ausente      rojo
                 '#7C3AED',   // descanso     morado
-                '#3B82F6',   // permiso      azul
+                '#3B82F6',   // solicitud    azul
                 '#EC4899',   // incapacidad  rosa
-                '#14B8A6',   // cambio turno teal
             ];
             const borders = [
-                '#1E7E34', '#D39E00', '#BD2130', '#6D28D9',
-                '#2563EB', '#DB2777', '#0D9488',
+                '#1E7E34', '#D39E00', '#BD2130', '#6D28D9', '#2563EB', '#DB2777'
             ];
 
             new Chart(ctx, {
@@ -144,7 +97,7 @@ document.addEventListener('DOMContentLoaded', function () {
                             color: '#1E293B',
                             font: { weight: 'bold', size: 10 },
                             formatter: function (value) {
-                                return value > 0 ? value : '';
+return value > 0? value : '';
                             },
                             offset: 2
                         }
@@ -271,31 +224,37 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!contenedor) return;
         contenedor.innerHTML = '<div class="text-center py-4"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Cargando...</span></div></div>';
 
-        const turno = document.getElementById('filtroTurnoInterno')?.value || '';
-        const estado = document.getElementById('filtroEstadoInterno')?.value || '';
-        const fechaUnica = document.getElementById('fechaUnicaSeleccionadaHistorial')?.value || '';
-        const fechaDesde = document.getElementById('fechaDesdeSeleccionadaHistorial')?.value || '';
-        const fechaHasta = document.getElementById('fechaHastaSeleccionadaHistorial')?.value || '';
+        const turno = document.getElementById('filtroTurnoInterno').value || '';
+        const estado = document.getElementById('filtroEstadoInterno').value || '';
+        const fechaUnica = document.getElementById('fechaUnicaSeleccionadaHistorial').value || '';
+        const fechaDesde = document.getElementById('fechaDesdeSeleccionadaHistorial').value || '';
+        const fechaHasta = document.getElementById('fechaHastaSeleccionadaHistorial').value || '';
 
-        let url = '/asistencia/empleado_historial/' + empleadoId + '/?';
-        const params = [];
+        let url = '/asistencia/empleado_historial/' + empleadoId + '/';
+        const params = new URLSearchParams();
 
         if (fechaUnica) {
-            params.push('fecha_unica=' + fechaUnica);
+            params.set('fecha_unica', fechaUnica);
         } else if (fechaDesde && fechaHasta) {
-            params.push('fecha_desde=' + fechaDesde);
-            params.push('fecha_hasta=' + fechaHasta);
+            params.set('fecha_desde', fechaDesde);
+            params.set('fecha_hasta', fechaHasta);
         }
 
-        if (turno) params.push('turno=' + turno);
-        if (estado) params.push('estado=' + estado);
+        if (turno) params.set('turno', turno);
+        if (estado) params.set('estado', estado);
 
-        url += params.join('&');
+        const queryString = params.toString();
+        if (queryString) url += '?' + queryString;
 
         fetch(url, {
             headers: { 'X-Requested-With': 'XMLHttpRequest' }
         })
-            .then(response => response.json())
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Respuesta HTTP ' + response.status);
+                }
+                return response.json();
+            })
             .then(data => {
                 document.getElementById('modalHistorialTitulo').textContent = 'Historial de Asistencia de ' + data.empleado_nombre;
                 document.getElementById('modalHistorialSubTitulo').textContent = data.empleado_cargo || '';
@@ -383,7 +342,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    document.getElementById('limpiarFiltrosInternos')?.addEventListener('click', function () {
+    document.getElementById('limpiarFiltrosInternos').addEventListener('click', function () {
         document.getElementById('filtroTurnoInterno').value = '';
         document.getElementById('filtroEstadoInterno').value = '';
         document.getElementById('fechaUnicaSeleccionadaHistorial').value = '';
@@ -413,7 +372,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
         modalFechaUnicaElement.addEventListener('hidden.bs.modal', function () {
             modalFechaInstance = null;
-            const fechaSeleccionada = document.getElementById('fechaUnicaSeleccionadaHistorial')?.value;
+            const fechaSeleccionada = document.getElementById('fechaUnicaSeleccionadaHistorial').value;
             if (fechaSeleccionada && empleadoIdActual) {
                 setTimeout(function () {
                     if (modalHistorialInstance) {
@@ -430,8 +389,8 @@ document.addEventListener('DOMContentLoaded', function () {
         });
         modalRangoElement.addEventListener('hidden.bs.modal', function () {
             modalFechaInstance = null;
-            const desde = document.getElementById('fechaDesdeSeleccionadaHistorial')?.value;
-            const hasta = document.getElementById('fechaHastaSeleccionadaHistorial')?.value;
+            const desde = document.getElementById('fechaDesdeSeleccionadaHistorial').value;
+            const hasta = document.getElementById('fechaHastaSeleccionadaHistorial').value;
             if (desde && hasta && empleadoIdActual) {
                 setTimeout(function () {
                     if (modalHistorialInstance) {
@@ -442,7 +401,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    document.getElementById('aplicarFechaUnicaHistorial')?.addEventListener('click', function () {
+    document.getElementById('aplicarFechaUnicaHistorial').addEventListener('click', function () {
         const input = document.getElementById('fechaUnicaInputHistorial');
         if (input && input.value) {
             document.getElementById('fechaUnicaSeleccionadaHistorial').value = input.value;
@@ -455,7 +414,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    document.getElementById('aplicarRangoFechasHistorial')?.addEventListener('click', function () {
+    document.getElementById('aplicarRangoFechasHistorial').addEventListener('click', function () {
         const desde = document.getElementById('fechaDesdeInputHistorial');
         const hasta = document.getElementById('fechaHastaInputHistorial');
         if (desde && hasta && desde.value && hasta.value) {
@@ -575,7 +534,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         const badge = estadoCell.querySelector('.badge');
                         if (badge) {
                             badge.textContent = data.estado_display;
-                            badge.className = 'badge ' + (data.estado === 'PRESENTE' ? 'badge-active' : 'badge-pendiente');
+badge.className = 'badge ' + (data.estado === 'PRESENTE'? 'badge-active' : 'badge-pendiente');
                         }
                     }
 

@@ -1,5 +1,5 @@
 // ============================================================
-// MEMORANDOS.JS - MÓDULO DE MEMORANDOS
+// MEMORANDOS.JS - MÃ“DULO DE MEMORANDOS
 // Panel de administración de novedades - OperPan
 // ============================================================
 
@@ -77,7 +77,7 @@
             if (typeof showMessage === 'function') {
 
                 showMessage(
-                    '❌ No se pudieron cargar los empleados.'
+                    'âŒ No se pudieron cargar los empleados.'
                 );
 
             }
@@ -98,7 +98,7 @@
             const timestamp = new Date().getTime();
 
             const resp =
-                await fetch(`/memorandos/?_=${timestamp}`);
+                await fetch(`/memorandos/_=${timestamp}`);
 
             if (!resp.ok) {
 
@@ -207,7 +207,6 @@
 
 
             const btnDescarga = m.archivo_pdf
-
                 ? `
                     <a
                         href="/memorandos/${m.id}/descargar/"
@@ -219,7 +218,7 @@
                     </a>
                 `
 
-                : `
+                    : `
                     <span class="text-muted">
                         <i class="bi bi-file-earmark-pdf"></i>
                         Sin PDF
@@ -239,7 +238,7 @@
                             ${m.empleado_cargo}
                         </small>`
 
-                    : m.empleado;
+                        : m.empleado;
 
 
             return `
@@ -266,9 +265,7 @@
                     <td data-label="Fecha emisión">
                         ${
                             m.fecha_emision
-                                ? new Date(
-                                    m.fecha_emision
-                                  ).toLocaleString('es-CO')
+                                ? new Date(m.fecha_emision).toLocaleString('es-CO')
                                 : 'N/A'
                         }
                     </td>
@@ -308,13 +305,13 @@
 
 
         const total =
-            data ? data.length : 0;
+data? data.length : 0;
 
 
         const esteMes =
             data
 
-                ? data.filter(m => {
+                 data.filter(m => {
 
                     try {
 
@@ -332,15 +329,11 @@
 
                     }
 
-                }).length
-
-                : 0;
+                }).length;
 
 
-        const hoyCount =
-            data
-
-                ? data.filter(m => {
+        const hoyCount = Array.isArray(data)
+            ? data.filter(m => {
 
                     try {
 
@@ -358,8 +351,7 @@
                     }
 
                 }).length
-
-                : 0;
+            : 0;
 
 
         const elTotal =
@@ -449,7 +441,7 @@
 
 
         // ========================================================
-        // BOTÓN LIMPIAR
+        // BOTÃ“N LIMPIAR
         // ========================================================
 
         const btnLimpiar =
@@ -597,13 +589,13 @@
 
 
                     // ====================================================
-                    // VALIDACIÓN
+                    // VALIDACIÃ“N
                     // ====================================================
 
                     if (!empleadoId) {
 
                         showMessage(
-                            '⚠️ Por favor seleccione un empleado.',
+                            'âš ï¸ Por favor seleccione un empleado.',
                             'warning'
                         );
 
@@ -655,7 +647,7 @@
 
 
                     // ====================================================
-                    // ÉXITO
+                    // Ã‰XITO
                     // ====================================================
 
                     if (
@@ -670,7 +662,7 @@
                                     'modalMemorando'
                                 )
                             )
-                            ?.hide();
+                            .hide();
 
 
                         // Agregar localmente
@@ -698,17 +690,15 @@
 
 
                         // ====================================================
-                        // NOTIFICACIÓN GLOBAL OPERPAN
+                        // NOTIFICACIÃ“N GLOBAL OPERPAN
                         // ====================================================
 
                         const consecutivo =
-                            data.consecutivo
-                                ? ` (${data.consecutivo})`
-                                : '';
+                            data.consecutivo ? ` (${data.consecutivo})` : '';
 
 
                         showMessage(
-                            `✅ Memorando generado correctamente${consecutivo}.`,
+                            `âœ… Memorando generado correctamente${consecutivo}.`,
                             'success'
                         );
 
@@ -739,7 +729,7 @@
                     else {
 
                         showMessage(
-                            `❌ ${
+                            `âŒ ${
                                 data.error ||
                                 data.detalles ||
                                 'No se pudo procesar la solicitud.'
@@ -759,7 +749,7 @@
 
 
                     showMessage(
-                        '❌ No se pudo conectar con el servidor. Verifique su conexión e intente nuevamente.',
+                        'âŒ No se pudo conectar con el servidor. Verifique su conexiÃ³n e intente nuevamente.',
                         'error'
                     );
 
@@ -794,7 +784,7 @@
                             'csrftoken='
                         )
                 )
-                ?.split('=')[1];
+                .split('=')[1];
 
 
         return cookieValue || '';
@@ -803,7 +793,7 @@
 
 
     // ============================================================
-    // FUNCIÓN PÚBLICA
+    // FUNCIÃ“N PÃšBLICA
     // ============================================================
 
     window.cargarMemorandos =
@@ -819,13 +809,13 @@
 
 
     // ============================================================
-    // INICIALIZACIÓN
+    // INICIALIZACIÃ“N
     // ============================================================
 
     if (
         document
             .getElementById('tabMemorandos')
-            ?.classList.contains('active')
+            .classList.contains('active')
     ) {
 
         window.cargarMemorandos();
@@ -834,3 +824,4 @@
 
 
 })();
+
